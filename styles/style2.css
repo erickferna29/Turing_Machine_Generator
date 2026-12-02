@@ -12,7 +12,8 @@
 
 .caja_jflap{
     background-color:#ffffff ;
-    min-height: 500px;    
+    min-height: 500px;
+    max-height: 550px;    
     width: 70%;
     align-items: center;
     justify-content: center;

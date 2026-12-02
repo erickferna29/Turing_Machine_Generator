@@ -13,7 +13,7 @@
             <button class="btnEjecucionRapida" id="btnEjecucionRapida">Ejecucion rapida</button>
         </div>
     </header>
-    <div class="caja_jflap">
+    <div class="caja_jflap" id="cajaJflap">
 
     </div>
         <header class="barra-superior">
@@ -24,6 +24,13 @@
         <button class="btnContinuar">Continuar</button>
     </div>
   </div>
+  <script type="importmap">
+    {
+      "imports": {
+        "@hpcc-js/wasm-graphviz": "https://esm.sh/@hpcc-js/wasm-graphviz@1.14.0"
+      }
+    }
+  </script>
   <script type="module" src="./dibujo.js"></script>
   </body>
 </html>
