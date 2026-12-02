@@ -176,7 +176,6 @@ function dibujarTransiciones(svg, transiciones, posiciones, radioEstado) {
             continue;
         const lineasEtiqueta = lista.map((t) => `${t.leer};${t.escribir},${t.mover}`);
         if (origen === destino) {
-            // Bucle sobre el mismo estado
             const xLoop1 = p1.x - 12;
             const yLoop1 = p1.y - radioEstado;
             const xLoop2 = p1.x + 12;
@@ -189,11 +188,10 @@ function dibujarTransiciones(svg, transiciones, posiciones, radioEstado) {
                 "stroke-width": 1.6,
                 "marker-end": "url(#flecha)",
             }));
-            const yTextoBucle = p1.y - 76 - (lineasEtiqueta.length - 1) * altoLinea;
+            const yTextoBucle = p1.y - 65 - (lineasEtiqueta.length - 1) * altoLinea;
             agregarTextoMultilinea(svg, lineasEtiqueta, p1.x, yTextoBucle, altoLinea, "middle");
         }
         else {
-            // Línea recta entre dos estados distintos
             const dx = p2.x - p1.x;
             const dy = p2.y - p1.y;
             const distancia = Math.hypot(dx, dy) || 1;
@@ -215,7 +213,7 @@ function dibujarTransiciones(svg, transiciones, posiciones, radioEstado) {
             const xMedio = (xInicio + xFin) / 2;
             const yMedio = (yInicio + yFin) / 2;
             const esVertical = Math.abs(dx) < 15;
-            const xTexto = esVertical ? xMedio - 14 : xMedio - uy * 14;
+            const xTexto = esVertical ? xMedio - 18 : xMedio - uy * 24;
             const yTexto = esVertical
                 ? yMedio - ((lineasEtiqueta.length - 1) * altoLinea) / 2
                 : yMedio + ux * 14 - 4 - ((lineasEtiqueta.length - 1) * altoLinea) / 2;
@@ -233,7 +231,7 @@ function dibujarEstados(svg, estados, estadosFinales, posiciones, radioEstado) {
             cx: punto.x,
             cy: punto.y,
             r: radioEstado,
-            fill: "#fff9db",
+            fill: "#f9eba7",
             stroke: "#222222",
             "stroke-width": 2,
         }));
