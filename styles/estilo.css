@@ -19,3 +19,16 @@ body{
 .caja_instrucciones p{
     margin: 5%;
 }
+.caja_instrucciones img{
+    width: 75%;
+    display: block;
+    margin: 0 auto;
+    border-radius:5%;
+    margin-bottom:5%;
+}
+.selector_archivo{
+    display:flex;
+    margin-top: 5%;
+    margin-bottom: 5%;
+    justify-content: center;
+}
