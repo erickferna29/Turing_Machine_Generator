@@ -129,40 +129,49 @@ function agregarTextoMultilinea(svg, lineas, x, yInicial, altoLinea = 12, alinea
     });
     svg.appendChild(texto);
 }
-// Distribuye los estados en columnas/filas escalonadas para evitar cruces pesados
 function calcularPosiciones(estados, ancho, alto) {
     const posiciones = new Map();
     const total = estados.length;
-    if (total === 0) {
+    if (total === 0)
         return posiciones;
-    }
-    const columnas = Math.min(5, Math.max(2, Math.ceil(Math.sqrt(total * 1.2))));
+    // Distribución equilibrada de estados
+    const columnas = total === 1
+        ? 1
+        : Math.min(5, Math.max(2, Math.ceil(total / 2)));
     const filas = Math.ceil(total / columnas);
-    const margenX = 95;
-    const margenY = 0;
-    const usableW = Math.max(ancho - margenX * 2, 240);
-    const usableH = Math.max(alto - margenY * 2, 200);
+    // Márgenes de seguridad
+    const margenX = 90;
+    const margenY = 100;
+    const usableW = Math.max(ancho - margenX * 2, 100);
+    const usableH = Math.max(alto - margenY * 2, 80);
     estados.forEach((estado, indice) => {
         const fila = Math.floor(indice / columnas);
         const col = indice % columnas;
-        const x = columnas === 1 ? ancho / 2 : margenX + (col / (columnas - 1)) * usableW;
-        // Pequeño escalonado alterno para dar aire a las etiquetas de cada fila
-        const escalon = col % 2 === 0 ? -12 : 12;
+        // Centrar también las filas incompletas
+        const inicioFila = fila * columnas;
+        const estadosEnFila = Math.min(columnas, total - inicioFila);
+        const pasoX = columnas > 1
+            ? usableW / (columnas - 1)
+            : 0;
+        const anchoFila = (estadosEnFila - 1) * pasoX;
+        const inicioX = (ancho - anchoFila) / 2;
+        const x = inicioX + col * pasoX;
         const y = filas === 1
             ? alto / 2
-            : margenY + (fila / (filas - 1)) * usableH + (filas > 2 ? escalon : 0);
+            : margenY + (fila / (filas - 1)) * usableH;
         posiciones.set(estado, { x, y });
     });
     return posiciones;
 }
 function dibujarFlechaInicial(svg, posiciones, estadoInicial, radioEstado) {
     const puntoInicial = posiciones.get(estadoInicial);
-    if (!puntoInicial)
+    if (!puntoInicial) {
         return;
+    }
     svg.appendChild(crearElementoSvg("line", {
         x1: puntoInicial.x - radioEstado - 28,
         y1: puntoInicial.y,
-        x2: puntoInicial.x - radioEstado - 28,
+        x2: puntoInicial.x - radioEstado - 2,
         y2: puntoInicial.y,
         stroke: "#222222",
         "stroke-width": 2,
@@ -182,15 +191,17 @@ function dibujarTransiciones(svg, transiciones, posiciones, radioEstado) {
         const [origen, destino] = clave.split("__");
         const p1 = posiciones.get(origen);
         const p2 = posiciones.get(destino);
-        if (!p1 || !p2)
+        if (!p1 || !p2) {
             continue;
+        }
+        ;
         const lineasEtiqueta = lista.map((t) => `${t.leer};${t.escribir},${t.mover}`);
         if (origen === destino) {
             const xLoop1 = p1.x - 10;
             const yLoop1 = p1.y - radioEstado;
             const xLoop2 = p1.x + 10;
             const yLoop2 = p1.y - radioEstado;
-            const rutaBucle = `M ${xLoop1} ${yLoop1} C ${p1.x - 32} ${p1.y - 62}, ${p1.x + 32} ${p1.y - 62}, ${xLoop2} ${yLoop2}`;
+            const rutaBucle = `M ${xLoop1} ${yLoop1} ` + `C ${p1.x - 32} ${p1.y - 66}, ` + `${p1.x + 32} ${p1.y - 66}, ` + `${xLoop2} ${yLoop2}`;
             svg.appendChild(crearElementoSvg("path", {
                 d: rutaBucle,
                 fill: "none",
@@ -198,36 +209,43 @@ function dibujarTransiciones(svg, transiciones, posiciones, radioEstado) {
                 "stroke-width": 1.5,
                 "marker-end": "url(#flecha)",
             }));
-            const yTextoBucle = p1.y - 66 - (lineasEtiqueta.length - 1) * altoLinea;
+            const yTextoBucle = p1.y - 58 - (lineasEtiqueta.length - 1) * altoLinea;
             agregarTextoMultilinea(svg, lineasEtiqueta, p1.x, yTextoBucle, altoLinea, "middle");
+            continue;
         }
-        else {
-            const dx = p2.x - p1.x;
-            const dy = p2.y - p1.y;
-            const distancia = Math.hypot(dx, dy) || 1;
-            const ux = dx / distancia;
-            const uy = dy / distancia;
-            const xInicio = p1.x + ux * radioEstado;
-            const yInicio = p1.y + uy * radioEstado;
-            const xFin = p2.x - ux * (radioEstado + 4);
-            const yFin = p2.y - uy * (radioEstado + 4);
-            svg.appendChild(crearElementoSvg("line", {
-                x1: xInicio,
-                y1: yInicio,
-                x2: xFin,
-                y2: yFin,
-                stroke: "#333333",
-                "stroke-width": 1.5,
-                "marker-end": "url(#flecha)",
-            }));
-            const xMedio = (xInicio + xFin) / 2;
-            const yMedio = (yInicio + yFin) / 2;
-            const nx = -uy;
-            const ny = ux;
-            const xTexto = xMedio + nx * 16;
-            const yTexto = yMedio + ny * 16 - ((lineasEtiqueta.length - 1) * altoLinea) / 2;
-            agregarTextoMultilinea(svg, lineasEtiqueta, xTexto, yTexto, altoLinea, "middle");
-        }
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const distancia = Math.hypot(dx, dy) || 1;
+        const ux = dx / distancia;
+        const uy = dy / distancia;
+        const xInicio = p1.x + ux * radioEstado;
+        const yInicio = p1.y + uy * radioEstado;
+        const xFin = p2.x - ux * (radioEstado + 4);
+        const yFin = p2.y - uy * (radioEstado + 4);
+        const xMedio = (xInicio + xFin) / 2;
+        const yMedio = (yInicio + yFin) / 2;
+        const nx = -uy;
+        const ny = ux;
+        const hayRegreso = agrupadas.has(`${destino}__${origen}`);
+        const magnitudCurvatura = Math.min(150, Math.max(55, distancia * 0.16));
+        const curvatura = -magnitudCurvatura;
+        const xControl = xMedio + nx * curvatura;
+        const yControl = yMedio + ny * curvatura;
+        const rutaFlecha = `M ${xInicio} ${yInicio} ` + `Q ${xControl} ${yControl} ` + `${xFin} ${yFin}`;
+        svg.appendChild(crearElementoSvg("path", {
+            d: rutaFlecha,
+            fill: "none",
+            stroke: "#333333",
+            "stroke-width": 1.5,
+            "marker-end": "url(#flecha)",
+        }));
+        const xCurvaMedio = 0.25 * xInicio + 0.5 * xControl + 0.25 * xFin;
+        const yCurvaMedio = 0.25 * yInicio + 0.5 * yControl + 0.25 * yFin;
+        const separacion = hayRegreso ? 24 : 20;
+        const signoCurva = Math.sign(curvatura);
+        const xTexto = xCurvaMedio + nx * signoCurva * separacion;
+        const yTexto = yCurvaMedio + ny * signoCurva * separacion - ((lineasEtiqueta.length - 1) * altoLinea) / 2;
+        agregarTextoMultilinea(svg, lineasEtiqueta, xTexto, yTexto, altoLinea, "middle");
     }
 }
 function dibujarEstados(svg, estados, estadosFinales, posiciones, radioEstado) {
@@ -273,14 +291,16 @@ function dibujarMaquina(textoCrudo) {
     }
     const especificacion = parsearTextoMaquina(textoCrudo);
     cajaJflap.innerHTML = "";
-    const ancho = Math.max(cajaJflap.clientWidth || 860, 680);
-    const alto = Math.max(cajaJflap.clientHeight || 520, 460);
+    const ancho = Math.max(cajaJflap.clientWidth, 680);
+    const alto = Math.max(cajaJflap.clientHeight, 520);
     const radioEstado = 22;
     const svg = crearElementoSvg("svg", {
         viewBox: `0 0 ${ancho} ${alto}`,
         width: "100%",
         height: "100%",
     });
+    svg.style.display = "block";
+    // Dibujar elementos
     svg.appendChild(crearMarcadorFlecha());
     const posiciones = calcularPosiciones(especificacion.estados, ancho, alto);
     dibujarFlechaInicial(svg, posiciones, especificacion.estadoInicial, radioEstado);
