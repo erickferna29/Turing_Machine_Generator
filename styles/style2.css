@@ -1,5 +1,5 @@
 .caja_principal{
-    height: 50%;
+    min-height: 60vh;
     background-color:#8bf692 ;
     width: 75%;
     height: 100%;
@@ -12,7 +12,7 @@
 
 .caja_jflap{
     background-color:#ffffff ;
-    height: 70%;
+    min-height: 500px;    
     width: 70%;
     align-items: center;
     justify-content: center;
@@ -20,7 +20,7 @@
     margin: 0 auto;
 }
 .barra-superior {
-  height: 10%;
+  height: 60px; 
   width: 70%;
   background-color: #ffffff;
   border: 2px solid #111111;
@@ -69,4 +69,10 @@
     border-radius: 10px;
     width: 15%;
     height: 30px;
+}
+
+.textoEntrada{
+    font-size: 20px;
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: 700;
 }
