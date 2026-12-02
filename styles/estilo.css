@@ -1,5 +1,5 @@
 body{
-    background-color: #f8cec5;
+    background-image: url("../src/patrones-zelda.png");
 }
 
 .titulo{
@@ -7,7 +7,7 @@ body{
 }
 
 .caja_instrucciones{
-    background-color:#FF977D ;
+    background-color:#8bf692 ;
     width: 50%;
     align-items: center;
     justify-content: center;
