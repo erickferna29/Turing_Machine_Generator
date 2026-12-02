@@ -1,0 +1,13 @@
+###Máquina de Turing que agrega una P o una I al final si hay una cantidad par o impar de '1' respectivamente###
+Q={q0,q1,q2}
+Σ={0,1}
+T={0,1,P,I}
+q0=q0
+B=%
+F={q2}
+δ (q0,0)=(q0,0,R)
+δ (q0,1)=(q1,1,R)
+δ (q0,%)=(q2,P,R)
+δ (q1,0)=(q1,0,R)
+δ (q1,1)=(q0,1,R)
+δ (q1,%)=(q2,I,R)

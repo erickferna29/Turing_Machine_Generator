@@ -1,0 +1,17 @@
+###Máquina de Turing cantidad de ceros por la misma de unos###
+Q={q0,q1,q2,q3,q4}
+Σ={0,1}
+T={0,1,X,Y,%}
+q0=q0
+B=%
+F={q4}
+δ (q0,0)=(q1,X,R)
+δ (q0,Y)=(q3,Y,R)
+δ (q1,0)=(q1,0,R)
+δ (q1,Y)=(q1,Y,R)
+δ (q1,1)=(q2,Y,L)
+δ (q2,0)=(q2,0,L)
+δ (q2,Y)=(q2,Y,L)
+δ (q2,X)=(q0,X,R)
+δ (q3,Y)=(q3,Y,R)
+δ (q3,%)=(q4,%,R)

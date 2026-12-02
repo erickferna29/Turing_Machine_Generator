@@ -1,0 +1,14 @@
+###Verificador de cadenas que terminan en xyz###
+Q={q0,q1,q2,q3,q4}
+Σ={x,y,z}
+T={x,y,z,%}
+q0=q0
+B=%
+F={q4}
+δ(q0,x)=(q0,x,R)
+δ(q0,y)=(q0,y,R)
+δ(q0,z)=(q0,z,R)
+δ(q0,%)=(q1,%,L)
+δ(q1,z)=(q2,z,L)
+δ(q2,y)=(q3,y,L)
+δ(q3,x)=(q4,x,L)
