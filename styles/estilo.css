@@ -2,8 +2,20 @@ body{
     background-image: url("../src/patrones-zelda.png");
 }
 
-.titulo{
+@font-face {
+  font-family: 'ZeldaCustom';
+  src: url('Triforce.ttf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+.titulo-zelda {
   text-align: center;
+  font-family: 'ZeldaCustom', 'EB Garamond', serif;
+  color: #b62f22;
+  -webkit-text-stroke: 1px #8b3536;
+  letter-spacing: 0.08em;
+  font-size: 50px;
 }
 
 .caja_instrucciones{
