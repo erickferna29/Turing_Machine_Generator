@@ -48,3 +48,25 @@
     font-size: 20PX;
 }
 
+.caja_buttons{
+    align-items: center;
+    display: flex;
+    margin-left:35%;
+    gap: 2%;
+}
+
+.btnContinuar{
+    background: #ff0000;
+    border-radius: 30px;
+    border: none;
+    width: 15%;
+    height: 30px;
+    font-weight:700;
+}
+
+.textEntrada{
+    border: none;
+    border-radius: 10px;
+    width: 15%;
+    height: 30px;
+}
