@@ -79,8 +79,8 @@ body{
 }
 
 .slctArchivo::file-selector-button {
-  background-color: #2fff00; /* Dorado */
-  color: #0f172a; /* Texto oscuro para buen contraste */
+  background-color: #2fff00;
+  color: #0f172a;
   font-weight: bold;
   border: none;
   border-radius: 6px;
@@ -90,7 +90,6 @@ body{
   transition: background-color 0.2s ease;
 }
 
-/* Efecto al pasar el mouse por encima */
 .slctArchivo::file-selector-button:hover {
   background-color: #016415;
 }
