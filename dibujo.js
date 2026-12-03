@@ -197,11 +197,14 @@ function dibujarTransiciones(svg, transiciones, posiciones, radioEstado) {
         ;
         const lineasEtiqueta = lista.map((t) => `${t.leer};${t.escribir},${t.mover}`);
         if (origen === destino) {
-            const xLoop1 = p1.x - 10;
+            const xLoop1 = p1.x - 8;
             const yLoop1 = p1.y - radioEstado;
-            const xLoop2 = p1.x + 10;
+            const xLoop2 = p1.x + 8;
             const yLoop2 = p1.y - radioEstado;
-            const rutaBucle = `M ${xLoop1} ${yLoop1} ` + `C ${p1.x - 32} ${p1.y - 66}, ` + `${p1.x + 32} ${p1.y - 66}, ` + `${xLoop2} ${yLoop2}`;
+            const rutaBucle = `M ${xLoop1} ${yLoop1} 
+      C ${p1.x - 22} ${p1.y - 48}, 
+        ${p1.x + 22} ${p1.y - 48}, 
+        ${xLoop2} ${yLoop2}`;
             svg.appendChild(crearElementoSvg("path", {
                 d: rutaBucle,
                 fill: "none",
@@ -209,7 +212,7 @@ function dibujarTransiciones(svg, transiciones, posiciones, radioEstado) {
                 "stroke-width": 1.5,
                 "marker-end": "url(#flecha)",
             }));
-            const yTextoBucle = p1.y - 58 - (lineasEtiqueta.length - 1) * altoLinea;
+            const yTextoBucle = p1.y - 44 - (lineasEtiqueta.length - 1) * altoLinea;
             agregarTextoMultilinea(svg, lineasEtiqueta, p1.x, yTextoBucle, altoLinea, "middle");
             continue;
         }
@@ -300,7 +303,6 @@ function dibujarMaquina(textoCrudo) {
         height: "100%",
     });
     svg.style.display = "block";
-    // Dibujar elementos
     svg.appendChild(crearMarcadorFlecha());
     const posiciones = calcularPosiciones(especificacion.estados, ancho, alto);
     dibujarFlechaInicial(svg, posiciones, especificacion.estadoInicial, radioEstado);
