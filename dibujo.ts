@@ -395,9 +395,9 @@ function dibujarEstados(
         fill: "#f9eba7",
         stroke: "#222222",
         "stroke-width": 2,
+        "data-estado": estado,
       })
     );
-
     if (finalesSet.has(estado)) {
       svg.appendChild(
         crearElementoSvg("circle", {
@@ -488,27 +488,111 @@ if (textoGuardado) {
 }
 
 import { ImpresoraCinta } from "./cinta.js";
+import { parsearTextoMaquina as parsearMaquinaCompleta } from "./analisis.js";
+import type { MaquinaParseada } from "./analisis.js";
+import {
+  ejecutarRapido,
+  crearConfiguracion,
+  darPaso,
+  paradaDe,
+  type Configuracion,
+} from "./ejecucion.js";
 
 const impresoraCinta = new ImpresoraCinta("cajaCinta");
-
-impresoraCinta.imprimir({
-  celdas: ["1", "0", "1", "%"],
-  posicionCabezal: 0,
-  estadoActual: "q0",
-  simboloBlanco: "%",
-});
+const cajaCinta = document.getElementById("cajaCinta") as HTMLDivElement;
 
 const inputEntrada = document.querySelector(".textEntrada") as HTMLInputElement | null;
 const btnContinuar = document.querySelector(".btnContinuar") as HTMLButtonElement | null;
 
-btnContinuar?.addEventListener("click", () => {
-  const texto = inputEntrada?.value ?? "";
-  const celdas = texto.length > 0 ? [...texto.split(""), "%"] : ["%"];
+let maquina: MaquinaParseada | null = null;
+try {
+  if (textoGuardado) maquina = parsearMaquinaCompleta(textoGuardado);
+} catch (e) {
+  alert((e as Error).message);
+}
 
-  impresoraCinta.imprimir({
-    celdas,
-    posicionCabezal: 0,
-    estadoActual: "q0",
-    simboloBlanco: "%",
+
+function resaltarEstado(estado: string | null): void {
+  cajaJflap?.querySelectorAll("circle[data-estado]").forEach((c) => {
+    c.classList.toggle("estado-activo", c.getAttribute("data-estado") === estado);
   });
+}
+
+function mostrarMensaje(texto: string, ok = true): void {
+  const p = document.createElement("p");
+  p.textContent = texto;
+  p.classList.add("mensaje-cinta", ok ? "mensaje-ok" : "mensaje-error");
+  cajaCinta.appendChild(p);
+}
+
+function mostrarResultado(aceptada: boolean): void {
+  mostrarMensaje(aceptada ? "Cadena ACEPTADA" : "Cadena RECHAZADA", aceptada);
+}
+
+function pintarConfiguracion(m: MaquinaParseada, cfg: Configuracion): void {
+  impresoraCinta.imprimir({
+    celdas: cfg.celdas,
+    posicionCabezal: cfg.cabezal,
+    estadoActual: cfg.estado,
+    simboloBlanco: m.simboloBlanco,
+  });
+  resaltarEstado(cfg.estado);
+}
+
+//paso a paso
+let configPaso: Configuracion | null = null;
+let entradaPaso = "";
+
+function continuarPasoAPaso(m: MaquinaParseada, entrada: string): void {
+  if (!configPaso || entrada !== entradaPaso) {
+    configPaso = crearConfiguracion(m, entrada);
+    entradaPaso = entrada;
+    pintarConfiguracion(m, configPaso);
+    return;
+  }
+
+  darPaso(m, configPaso);
+  pintarConfiguracion(m, configPaso);
+
+  const parada = paradaDe(m, configPaso);
+  if (parada) {
+    mostrarResultado(parada === "final");
+    configPaso = null;
+  }
+}
+
+btnContinuar?.addEventListener("click", () => {
+  if (!maquina) {
+    alert("No hay una máquina cargada.");
+    return;
+  }
+
+  const entrada = (inputEntrada?.value ?? "").trim();
+
+  try {
+    if (modoActual === "paso") {
+      continuarPasoAPaso(maquina, entrada);
+      return;
+    }
+
+    configPaso = null;
+    const r = ejecutarRapido(maquina, entrada);
+
+    impresoraCinta.imprimir({
+      celdas: r.celdas,
+      posicionCabezal: r.posicionCabezal,
+      estadoActual: r.estadoFinal,
+      simboloBlanco: maquina.simboloBlanco,
+    });
+    resaltarEstado(r.estadoFinal);
+
+    if (r.motivo === "limite") {
+      mostrarMensaje("La máquina no se detuvo (posible ciclo infinito).", false);
+    } else {
+      mostrarResultado(r.aceptada);
+    }
+  } catch (e) {
+    configPaso = null;
+    alert((e as Error).message);
+  }
 });

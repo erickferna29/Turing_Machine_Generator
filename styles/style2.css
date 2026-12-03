@@ -77,3 +77,25 @@
     font-family: 'Courier New', Courier, monospace;
     font-weight: 700;
 }
+
+
+circle[data-estado] {
+    transition: fill 0.2s ease;
+}
+
+circle[data-estado].estado-activo {
+    fill: #4ade80;
+}
+
+.mensaje-cinta {
+    text-align: center;
+    font-weight: 700;
+}
+
+.mensaje-ok {
+    color: #15803d;
+}
+
+.mensaje-error {
+    color: #b91c1c;
+}
