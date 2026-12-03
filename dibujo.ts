@@ -87,7 +87,7 @@ function parsearTextoMaquina(textoCrudo: string): EspecificacionMaquina {
         .filter(Boolean);
     } else if (linea.startsWith("δ")) {
       const coincidencia = linea.match(
-        /δ\s*\(\s*([^,]+)\s*,\s*([^)]+)\s*\)\s*=\s*\(\s*([^,]+)\s*,\s*([^,]+)\s*,\s*([LRS])\s*\)/i
+      /δ\s*\(\s*([^,]+)\s*,\s*(.+?)\s*\)\s*=\s*\(\s*([^,]+)\s*,\s*([^,]+)\s*,\s*([LRS])\s*\)/i
       );
 
       if (coincidencia) {
