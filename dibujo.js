@@ -1,4 +1,3 @@
-"use strict";
 const btnPaso = document.getElementById("btnPasoAPaso");
 const btnRapida = document.getElementById("btnEjecucionRapida");
 const cajaJflap = document.getElementById("cajaJflap");
@@ -264,6 +263,7 @@ function dibujarEstados(svg, estados, estadosFinales, posiciones, radioEstado) {
             fill: "#f9eba7",
             stroke: "#222222",
             "stroke-width": 2,
+            "data-estado": estado,
         }));
         if (finalesSet.has(estado)) {
             svg.appendChild(crearElementoSvg("circle", {
@@ -302,7 +302,6 @@ function dibujarMaquina(textoCrudo) {
         width: "100%",
         height: "100%",
     });
-    // Dibujar elementos
     svg.style.display = "block";
     svg.appendChild(crearMarcadorFlecha());
     const posiciones = calcularPosiciones(especificacion.estados, ancho, alto);
@@ -316,20 +315,91 @@ if (textoGuardado) {
     dibujarMaquina(textoGuardado);
 }
 import { ImpresoraCinta } from "./cinta.js";
-
+import { parsearTextoMaquina as parsearMaquinaCompleta } from "./analisis.js";
+import { ejecutarRapido, crearConfiguracion, darPaso, paradaDe, } from "./ejecucion.js";
 const impresoraCinta = new ImpresoraCinta("cajaCinta");
-
+const cajaCinta = document.getElementById("cajaCinta");
 const inputEntrada = document.querySelector(".textEntrada");
 const btnContinuar = document.querySelector(".btnContinuar");
-
+let maquina = null;
+try {
+    if (textoGuardado)
+        maquina = parsearMaquinaCompleta(textoGuardado);
+}
+catch (e) {
+    alert(e.message);
+}
+function resaltarEstado(estado) {
+    cajaJflap?.querySelectorAll("circle[data-estado]").forEach((c) => {
+        c.classList.toggle("estado-activo", c.getAttribute("data-estado") === estado);
+    });
+}
+function mostrarMensaje(texto, ok = true) {
+    const p = document.createElement("p");
+    p.textContent = texto;
+    p.classList.add("mensaje-cinta", ok ? "mensaje-ok" : "mensaje-error");
+    cajaCinta.appendChild(p);
+}
+function mostrarResultado(aceptada) {
+    mostrarMensaje(aceptada ? "Cadena ACEPTADA" : "Cadena RECHAZADA", aceptada);
+}
+function pintarConfiguracion(m, cfg) {
+    impresoraCinta.imprimir({
+        celdas: cfg.celdas,
+        posicionCabezal: cfg.cabezal,
+        estadoActual: cfg.estado,
+        simboloBlanco: m.simboloBlanco,
+    });
+    resaltarEstado(cfg.estado);
+}
+//paso a paso
+let configPaso = null;
+let entradaPaso = "";
+function continuarPasoAPaso(m, entrada) {
+    // Empieza (o reinicia) si no hay ejecución en curso o cambió la entrada
+    if (!configPaso || entrada !== entradaPaso) {
+        configPaso = crearConfiguracion(m, entrada);
+        entradaPaso = entrada;
+        pintarConfiguracion(m, configPaso);
+        return;
+    }
+    darPaso(m, configPaso);
+    pintarConfiguracion(m, configPaso);
+    const parada = paradaDe(m, configPaso);
+    if (parada) {
+        mostrarResultado(parada === "final");
+        configPaso = null; // el siguiente clic reinicia
+    }
+}
 btnContinuar?.addEventListener("click", () => {
-  const texto = inputEntrada?.value ?? "";
-  const celdas = texto.length > 0 ? [...texto.split(""), "%"] : ["%"];
-
-  impresoraCinta.imprimir({
-    celdas,
-    posicionCabezal: 0,
-    estadoActual: "q0",
-    simboloBlanco: "%",
-  });
+    if (!maquina) {
+        alert("No hay una máquina cargada.");
+        return;
+    }
+    const entrada = (inputEntrada?.value ?? "").trim();
+    try {
+        if (modoActual === "paso") {
+            continuarPasoAPaso(maquina, entrada);
+            return;
+        }
+        configPaso = null;
+        const r = ejecutarRapido(maquina, entrada);
+        impresoraCinta.imprimir({
+            celdas: r.celdas,
+            posicionCabezal: r.posicionCabezal,
+            estadoActual: r.estadoFinal,
+            simboloBlanco: maquina.simboloBlanco,
+        });
+        resaltarEstado(r.estadoFinal);
+        if (r.motivo === "limite") {
+            mostrarMensaje("La máquina no se detuvo (posible ciclo infinito).", false);
+        }
+        else {
+            mostrarResultado(r.aceptada);
+        }
+    }
+    catch (e) {
+        configPaso = null;
+        alert(e.message);
+    }
 });
