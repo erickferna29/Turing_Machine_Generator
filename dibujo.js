@@ -302,6 +302,7 @@ function dibujarMaquina(textoCrudo) {
         width: "100%",
         height: "100%",
     });
+    // Dibujar elementos
     svg.style.display = "block";
     svg.appendChild(crearMarcadorFlecha());
     const posiciones = calcularPosiciones(especificacion.estados, ancho, alto);
@@ -314,3 +315,21 @@ const textoGuardado = sessionStorage.getItem("txt");
 if (textoGuardado) {
     dibujarMaquina(textoGuardado);
 }
+import { ImpresoraCinta } from "./cinta.js";
+
+const impresoraCinta = new ImpresoraCinta("cajaCinta");
+
+const inputEntrada = document.querySelector(".textEntrada");
+const btnContinuar = document.querySelector(".btnContinuar");
+
+btnContinuar?.addEventListener("click", () => {
+  const texto = inputEntrada?.value ?? "";
+  const celdas = texto.length > 0 ? [...texto.split(""), "%"] : ["%"];
+
+  impresoraCinta.imprimir({
+    celdas,
+    posicionCabezal: 0,
+    estadoActual: "q0",
+    simboloBlanco: "%",
+  });
+});

@@ -484,4 +484,31 @@ function dibujarMaquina(textoCrudo: string): void {
 const textoGuardado = sessionStorage.getItem("txt");
 if (textoGuardado) {
   dibujarMaquina(textoGuardado);
+
 }
+
+import { ImpresoraCinta } from "./cinta.js";
+
+const impresoraCinta = new ImpresoraCinta("cajaCinta");
+
+impresoraCinta.imprimir({
+  celdas: ["1", "0", "1", "%"],
+  posicionCabezal: 0,
+  estadoActual: "q0",
+  simboloBlanco: "%",
+});
+
+const inputEntrada = document.querySelector(".textEntrada") as HTMLInputElement | null;
+const btnContinuar = document.querySelector(".btnContinuar") as HTMLButtonElement | null;
+
+btnContinuar?.addEventListener("click", () => {
+  const texto = inputEntrada?.value ?? "";
+  const celdas = texto.length > 0 ? [...texto.split(""), "%"] : ["%"];
+
+  impresoraCinta.imprimir({
+    celdas,
+    posicionCabezal: 0,
+    estadoActual: "q0",
+    simboloBlanco: "%",
+  });
+});
