@@ -57,7 +57,7 @@ function parsearTextoMaquina(textoCrudo) {
                 .filter(Boolean);
         }
         else if (linea.startsWith("δ")) {
-            const coincidencia = linea.match(/δ\s*\(\s*([^,]+)\s*,\s*([^)]+)\s*\)\s*=\s*\(\s*([^,]+)\s*,\s*([^,]+)\s*,\s*([LRS])\s*\)/i);
+            const coincidencia = linea.match(/δ\s*\(\s*([^,]+)\s*,\s*(.+?)\s*\)\s*=\s*\(\s*([^,]+)\s*,\s*([^,]+)\s*,\s*([LRS])\s*\)/i);
             if (coincidencia) {
                 const [, origen, leer, destino, escribir, moverCrudo] = coincidencia;
                 transiciones.push({
@@ -356,7 +356,6 @@ function pintarConfiguracion(m, cfg) {
 let configPaso = null;
 let entradaPaso = "";
 function continuarPasoAPaso(m, entrada) {
-    // Empieza (o reinicia) si no hay ejecución en curso o cambió la entrada
     if (!configPaso || entrada !== entradaPaso) {
         configPaso = crearConfiguracion(m, entrada);
         entradaPaso = entrada;
@@ -368,7 +367,7 @@ function continuarPasoAPaso(m, entrada) {
     const parada = paradaDe(m, configPaso);
     if (parada) {
         mostrarResultado(parada === "final");
-        configPaso = null; // el siguiente clic reinicia
+        configPaso = null;
     }
 }
 btnContinuar?.addEventListener("click", () => {

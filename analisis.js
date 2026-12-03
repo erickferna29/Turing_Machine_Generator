@@ -42,7 +42,7 @@ function parsearLineaTransicion(fragmento, clavesVistas, transiciones) {
     const limpio = fragmento.trim();
     if (!limpio)
         return false;
-    const coincidencia = limpio.match(/^(?:δ|delta)\s*\(\s*([^,]+?)\s*,\s*([^)]+?)\s*\)\s*(?:=|->|→|=>)\s*\(\s*([^,]+?)\s*,\s*([^,]+?)\s*,\s*([^)]+?)\s*\)$/i);
+    const coincidencia = limpio.match(/^(?:δ|delta)\s*\(\s*([^,]+?)\s*,\s*(.+?)\s*\)\s*(?:=|->|→|=>)\s*\(\s*([^,]+?)\s*,\s*([^,]+?)\s*,\s*([^)]+?)\s*\)$/i);
     if (!coincidencia) {
         return false;
     }

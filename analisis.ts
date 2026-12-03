@@ -23,7 +23,6 @@ export interface MaquinaParseada {
 function extraerConjunto(linea: string): string[] {
   const coincidencia = linea.match(/\{([^}]*)\}/);
   if (!coincidencia) return [];
-
   return coincidencia[1]
     .split(",")
     .map((elemento) => elemento.trim())
@@ -80,7 +79,7 @@ function parsearLineaTransicion(
   if (!limpio) return false;
 
   const coincidencia = limpio.match(
-    /^(?:δ|delta)\s*\(\s*([^,]+?)\s*,\s*([^)]+?)\s*\)\s*(?:=|->|→|=>)\s*\(\s*([^,]+?)\s*,\s*([^,]+?)\s*,\s*([^)]+?)\s*\)$/i
+    /^(?:δ|delta)\s*\(\s*([^,]+?)\s*,\s*(.+?)\s*\)\s*(?:=|->|→|=>)\s*\(\s*([^,]+?)\s*,\s*([^,]+?)\s*,\s*([^)]+?)\s*\)$/i
   );
 
   if (!coincidencia) {

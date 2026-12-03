@@ -1,6 +1,6 @@
 ###Máquina de Turing Para recorrer un bit a la izquierda una cadena de bits###
 Q={q0,q1,q2,q3,q4,q5}
-Σ={0,1}
+Σ={0,1,B}
 T={0,1,B}
 q0=q0
 B=%
